@@ -94,6 +94,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `IGGY_PASSWORD`, `IGGY_TOKEN`), not as arguments. Any user who can list
   a process can read its arguments; its environment is readable only by
   its own user and root
+- `url` 2.5.9 (RUSTSEC-2026-0592, #104): in 2.5.8 and earlier,
+  `Url::origin()` recursed once per nested `blob:` prefix with no limit, so
+  one crafted URL overflowed the stack and aborted the process. It comes in
+  through the Iggy SDK, reqwest and bollard; the lockfile takes the patched
+  release
 
 ## [0.5.0] - 2026-11-08
 
