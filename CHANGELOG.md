@@ -87,6 +87,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     docs and the docs index are corrected too, as are two rustdoc
     diagrams and two code comments
 
+- CI's cargo-deny check, part of the required CI Success check, failed from
+  2026-11-23, when RUSTSEC-2026-0543 and RUSTSEC-2026-0542 marked `chrono`
+  and `humantime` unmaintained with no patched version (#105, #106). The
+  Iggy SDK's `iggy_common` 0.12 depends on both, so no change here removes
+  them; `deny.toml` and the audit job accept both, with that reasoning and
+  the condition for dropping them (the SDK moving off them)
+
 ### Security
 
 - `connectors/init.sh` passes the root password and the runtime's personal

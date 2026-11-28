@@ -198,7 +198,7 @@ jobs:
                   # scans wasm32-only crates, which deny.toml's [graph]
                   # targets leave out, so it can report what cargo-deny
                   # does not (RUSTSEC-2026-0441, #94).
-                  ignore: RUSTSEC-2026-0440
+                  ignore: RUSTSEC-2026-0440,RUSTSEC-2026-0543,RUSTSEC-2026-0542
 
     # ==========================================================================
     # Dependency policy check (advisories, bans, licenses, sources; deny.toml)
