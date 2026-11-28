@@ -34,6 +34,7 @@ them too.
 | #97 | `fa34d97` | `4c95504` | Dependabot: the rust-minor group, 4 crates (lockfile only) |
 | #98 | `ae6355e` | `2acaad9` | Security audit issues #93 and #94: wasmtimer 0.4.5, audit-check ignore |
 | #99 | `23e0e62` | `c35e648` | Every dependency on its latest release (lockfile, tokio 1.54 and uuid 1.29 floors) |
+| #100 | `eaf2845` | `6aa006d` | Documentation brought up to the code after 0.5.0 |
 
 #87 to #91 came after the tag, so none is in v0.5.0. The changelog's
 `[Unreleased]` holds the two fixes from #88 and #89; #87, #90 and #91
@@ -225,6 +226,11 @@ If the user asks for nothing, ask; do not invent work.
   send_error`, although it is the client's mistake. Found by the
   partitioning-guide rewrite; the guide documents the current behaviour.
   Not fixed: it is a code change, and the docs PR stayed docs-only.
+  **Status: fixed,** at the user's request, by the PR that changed this
+  entry: `validate_partition_key` (1 to 255 bytes) on the three send routes
+  answers 400, the wrapper maps the SDK's refusal to `BadRequest`, and
+  `test_send_routes_refuse_an_invalid_partition_key_with_400` fails without
+  the fix (500).
 - **This Mac's `~/.cargo/advisory-db` still holds cargo-deny's old layout,**
   so `cargo audit` fails there until it is deleted once (a cache;
   CONTRIBUTING.md explains). Left for the user.

@@ -43,7 +43,7 @@ Apache Iggy is capable of processing millions of messages per second with ultra-
 
 ### Development & Testing
 - Docker Compose setup for local development
-- Comprehensive test suite (291 unit tests, 44 integration tests, 18 model tests, a metrics exporter smoke test, plus cluster and connectors tests that run weekly against their compose stacks)
+- Comprehensive test suite (296 unit tests, 45 integration tests, 18 model tests, a metrics exporter smoke test, plus cluster and connectors tests that run weekly against their compose stacks)
 - Integration tests with testcontainers (auto-spins Iggy server)
 - Fuzz testing for input validation functions
 
@@ -194,6 +194,11 @@ Routed only when `SINK_INBOUND_TOKEN` (or `SINK_INBOUND_TOKEN_FILE`) is set; see
 |----------|--------|-------------|
 | `/streams/{stream}/topics/{topic}/messages` | POST | Send to specific topic |
 | `/streams/{stream}/topics/{topic}/messages` | GET | Poll from specific topic |
+
+Every send takes an optional `partition_key`: messages with the same key go
+to the same partition, and without one, sends are balanced across partitions.
+A key is 1 to 255 bytes; an empty or longer one is refused with `400`. Polls
+read one partition, `partition_id`, 0-based and `0` by default.
 
 ### Stream Management
 

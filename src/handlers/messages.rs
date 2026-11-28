@@ -25,8 +25,8 @@ use crate::middleware::RequestTimeout;
 use crate::models::{Event, PollMessagesResponse, SendMessageRequest, SendMessageResponse};
 use crate::state::AppState;
 use crate::validation::{
-    validate_consumer_id, validate_event_type, validate_partition_id, validate_poll_count,
-    validate_resource_name,
+    validate_consumer_id, validate_event_type, validate_partition_id, validate_partition_key,
+    validate_poll_count, validate_resource_name,
 };
 
 /// Send a single message to the default stream/topic.
@@ -50,8 +50,9 @@ pub async fn send_message(
     timeout: Option<RequestTimeout>,
     Json(payload): Json<SendMessageRequest>,
 ) -> AppResult<(StatusCode, Json<SendMessageResponse>)> {
-    // Validate event type before processing
+    // Validate event type and partition key before processing
     validate_event_type(&payload.event.event_type)?;
+    validate_partition_key(payload.partition_key.as_deref())?;
 
     let response = state
         .producer_scoped(timeout)
@@ -119,6 +120,7 @@ pub async fn send_batch(
         validate_event_type(&event.event_type)
             .map_err(|e| AppError::BadRequest(format!("Event at index {}: {}", index, e)))?;
     }
+    validate_partition_key(payload.partition_key.as_deref())?;
 
     let responses = state
         .producer_scoped(timeout)
@@ -223,8 +225,9 @@ pub async fn send_message_to(
     // Validate path parameters before use
     validate_resource_name(&path.stream, "Stream")?;
     validate_resource_name(&path.topic, "Topic")?;
-    // Validate event type before processing
+    // Validate event type and partition key before processing
     validate_event_type(&payload.event.event_type)?;
+    validate_partition_key(payload.partition_key.as_deref())?;
 
     let response = state
         .producer_scoped(timeout)

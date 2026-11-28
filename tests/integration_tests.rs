@@ -1166,6 +1166,71 @@ async fn test_send_batch_empty_validation() {
     );
 }
 
+/// An empty partition key, or one over 255 bytes, is the client's mistake:
+/// every send route answers 400 before the send is built. It used to answer
+/// 500 `send_error`, because the SDK refuses the key with `InvalidCommand`.
+#[tokio::test]
+async fn test_send_routes_refuse_an_invalid_partition_key_with_400() {
+    let fixture = TestFixture::new().await;
+    let event = |id: u32| {
+        json!({
+            "id": format!("550e8400-e29b-41d4-a716-4466554401{id:02}"),
+            "event_type": "partition.key.check",
+            "timestamp": "2024-01-15T10:30:00Z",
+            "payload": {"type": "Generic", "data": {"n": id}}
+        })
+    };
+    let too_long = "k".repeat(256);
+    let cases = [
+        ("/messages", json!({"event": event(1), "partition_key": ""})),
+        (
+            "/messages",
+            json!({"event": event(2), "partition_key": too_long}),
+        ),
+        (
+            "/messages/batch",
+            json!({"events": [event(3)], "partition_key": ""}),
+        ),
+        (
+            "/streams/test-stream/topics/test-events/messages",
+            json!({"event": event(4), "partition_key": too_long}),
+        ),
+    ];
+    for (path, body) in cases {
+        let response = fixture
+            .client
+            .post(fixture.url(path))
+            .json(&body)
+            .send()
+            .await
+            .expect("Request failed");
+        assert_eq!(response.status().as_u16(), 400, "{path}");
+        let error: serde_json::Value = response.json().await.expect("Invalid JSON");
+        assert_eq!(
+            error.get("error").and_then(serde_json::Value::as_str),
+            Some("bad_request"),
+            "{path}: {error}"
+        );
+        assert!(
+            error
+                .get("message")
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(|m| m.contains("partition_key")),
+            "{path}: {error}"
+        );
+    }
+
+    // The longest valid key, 255 bytes, is accepted.
+    let response = fixture
+        .client
+        .post(fixture.url("/messages"))
+        .json(&json!({"event": event(5), "partition_key": "k".repeat(255)}))
+        .send()
+        .await
+        .expect("Request failed");
+    assert_eq!(response.status().as_u16(), 201);
+}
+
 // ============================================================================
 // Stream Management Tests
 // ============================================================================

@@ -340,8 +340,9 @@ let partitioning = Partitioning::messages_key_u128(uuid_as_u128);
 - The key lands where `messages_key_str` with the same string lands from any
   binary client, so other producers stay consistent with the gateway if they
   key by the same string.
-- The gateway passes the key through unchecked: an empty key, or one longer
-  than 255 bytes, fails the send with `500` (`send_error`).
+- The key must be 1 to 255 bytes (UTF-8 bytes, not characters). An empty or
+  longer key is refused with `400` (`bad_request`) before anything is sent.
+  To send without a key, leave the field out.
 - A poll (`GET /messages`, `GET /streams/{stream}/topics/{topic}/messages`)
   reads one partition, `partition_id`, which is 0-based and defaults to `0`.
 
