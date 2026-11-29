@@ -90,6 +90,7 @@ use tracing::{debug, error, info, instrument, warn};
 use crate::config::Config;
 use crate::error::{AppError, AppResult};
 use crate::models::{Event, TopicOptions, TopicOptionsView};
+use crate::validation::MAX_PARTITION_KEY_LENGTH;
 
 // Re-exports for public API
 // Crate-internal: the breaker is a mechanism of the resilience executor, not
@@ -718,8 +719,13 @@ impl IggyClientWrapper {
             let topic_id = to_identifier(topic, "topic")?;
 
             let partitioning = match partition_key {
-                Some(key) => Partitioning::messages_key_str(key)
-                    .map_err(|e| AppError::SendError(e.to_string()))?,
+                Some(key) => Partitioning::messages_key_str(key).map_err(|e| {
+                    // The key's length is the only thing the SDK checks here:
+                    // a client mistake, not a failed send.
+                    AppError::BadRequest(format!(
+                        "partition_key must be 1 to {MAX_PARTITION_KEY_LENGTH} bytes ({e})"
+                    ))
+                })?,
                 None => Partitioning::balanced(),
             };
 
@@ -787,8 +793,13 @@ impl IggyClientWrapper {
             let topic_id = to_identifier(topic, "topic")?;
 
             let partitioning = match partition_key {
-                Some(key) => Partitioning::messages_key_str(key)
-                    .map_err(|e| AppError::SendError(e.to_string()))?,
+                Some(key) => Partitioning::messages_key_str(key).map_err(|e| {
+                    // The key's length is the only thing the SDK checks here:
+                    // a client mistake, not a failed send.
+                    AppError::BadRequest(format!(
+                        "partition_key must be 1 to {MAX_PARTITION_KEY_LENGTH} bytes ({e})"
+                    ))
+                })?,
                 None => Partitioning::balanced(),
             };
 

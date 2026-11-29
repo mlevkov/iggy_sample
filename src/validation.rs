@@ -27,6 +27,12 @@ pub const MAX_PARTITIONS: u32 = 1000;
 /// Minimum number of partitions per topic.
 pub const MIN_PARTITIONS: u32 = 1;
 
+/// Maximum length of a message partition key, in bytes.
+///
+/// The SDK's `Partitioning::messages_key` takes a key of 1 to 255 bytes and
+/// refuses any other with a bare `InvalidCommand`.
+pub const MAX_PARTITION_KEY_LENGTH: usize = 255;
+
 /// Maximum consumer ID value.
 ///
 /// While Iggy uses u32 for consumer IDs, we set a reasonable upper bound
@@ -192,10 +198,84 @@ pub fn validate_poll_count(count: u32) -> AppResult<()> {
     Ok(())
 }
 
+/// Validate an optional message partition key.
+///
+/// A key is 1 to [`MAX_PARTITION_KEY_LENGTH`] bytes of UTF-8: bytes, not
+/// characters, so a key of multi-byte characters reaches the limit sooner.
+/// The SDK refuses any other key when the send is built; validating at the
+/// HTTP boundary turns that client mistake into a 400 instead of the 500 the
+/// SDK error would map to. No key at all is valid: the send is then balanced
+/// across partitions.
+pub fn validate_partition_key(partition_key: Option<&str>) -> AppResult<()> {
+    let Some(key) = partition_key else {
+        return Ok(());
+    };
+    if key.is_empty() {
+        return Err(AppError::BadRequest(
+            "partition_key cannot be empty; omit it for balanced partitioning".to_string(),
+        ));
+    }
+    if key.len() > MAX_PARTITION_KEY_LENGTH {
+        return Err(AppError::BadRequest(format!(
+            "partition_key cannot exceed {MAX_PARTITION_KEY_LENGTH} bytes (got {})",
+            key.len()
+        )));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
+    use iggy::prelude::Partitioning;
+
+    #[test]
+    fn test_validate_partition_key_accepts_no_key_and_keys_of_1_to_255_bytes() {
+        assert!(validate_partition_key(None).is_ok());
+        assert!(validate_partition_key(Some("k")).is_ok());
+        assert!(validate_partition_key(Some(&"k".repeat(MAX_PARTITION_KEY_LENGTH))).is_ok());
+    }
+
+    #[test]
+    fn test_validate_partition_key_refuses_an_empty_key() {
+        let error = validate_partition_key(Some("")).unwrap_err();
+        assert!(matches!(&error, AppError::BadRequest(message) if message.contains("empty")));
+    }
+
+    #[test]
+    fn test_validate_partition_key_refuses_a_key_over_255_bytes() {
+        let key = "k".repeat(MAX_PARTITION_KEY_LENGTH + 1);
+        let error = validate_partition_key(Some(&key)).unwrap_err();
+        assert!(matches!(&error, AppError::BadRequest(message) if message.contains("(got 256)")));
+    }
+
+    #[test]
+    fn test_validate_partition_key_counts_bytes_not_characters() {
+        // "é" is two bytes in UTF-8: 127 of them are 254 bytes, 128 are 256.
+        assert!(validate_partition_key(Some(&"é".repeat(127))).is_ok());
+        assert!(validate_partition_key(Some(&"é".repeat(128))).is_err());
+    }
+
+    #[test]
+    fn test_validate_partition_key_agrees_with_the_sdk() {
+        // The gateway's rule must stay the SDK's: a key it accepts must build a
+        // Partitioning, and one it refuses must be refused by the SDK too.
+        for key in [
+            String::new(),
+            "k".to_string(),
+            "k".repeat(MAX_PARTITION_KEY_LENGTH),
+            "k".repeat(MAX_PARTITION_KEY_LENGTH + 1),
+            "é".repeat(128),
+        ] {
+            assert_eq!(
+                validate_partition_key(Some(&key)).is_ok(),
+                Partitioning::messages_key_str(&key).is_ok(),
+                "disagreement for a key of {} bytes",
+                key.len()
+            );
+        }
+    }
 
     #[test]
     fn test_poll_count_zero_rejected() {

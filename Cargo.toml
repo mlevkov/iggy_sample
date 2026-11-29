@@ -10,7 +10,6 @@ license = "MIT"
 # publish job (TD-2026-09-04).
 publish = false
 repository = "https://github.com/mlevkov/iggy_sample"
-homepage = "https://github.com/mlevkov/iggy_sample"
 documentation = "https://mlevkov.github.io/iggy_sample"
 authors = ["Maxim Levkov"]
 keywords = ["iggy", "message-streaming", "axum", "async", "event-driven"]

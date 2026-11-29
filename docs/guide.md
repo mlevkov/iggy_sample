@@ -229,7 +229,8 @@ producer
 ```
 
 Through this gateway, the optional `partition_key` field of a send request does
-the same; without it, sends are balanced across partitions.
+the same; without it, sends are balanced across partitions. The key must be 1
+to 255 bytes; anything else is refused with 400.
 
 **How it works:**
 

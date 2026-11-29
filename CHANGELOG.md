@@ -93,6 +93,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Iggy SDK's `iggy_common` 0.12 depends on both, so no change here removes
   them; `deny.toml` and the audit job accept both, with that reasoning and
   the condition for dropping them (the SDK moving off them)
+- An empty `partition_key`, or one over 255 bytes, made a send answer
+  `500 send_error`: the SDK refuses such a key with `InvalidCommand`, which
+  the gateway reported as a failed send. The three send routes now refuse
+  it with `400 bad_request` before anything is sent
+  (`validate_partition_key`, 1 to 255 bytes of UTF-8), and the client
+  wrapper reports the SDK's refusal as a bad request too
 
 ### Security
 
