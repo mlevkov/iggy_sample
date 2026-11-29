@@ -907,7 +907,7 @@ This project uses GitHub Actions for continuous integration and deployment:
   licenses, sources)
 - **Security**: `cargo-audit` vulnerability scanning; blocking on pushes and
   PRs, and the weekly run files an issue per new advisory. It accepts the
-  advisories `deny.toml` accepts (now RUSTSEC-2026-0440)
+  advisories `deny.toml` accepts (now RUSTSEC-2026-0440, -0543 and -0542)
 
 ### Dependabot
 Automatically creates PRs for:

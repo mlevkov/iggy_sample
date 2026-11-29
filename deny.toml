@@ -106,6 +106,17 @@ ignore = [
     # moves off it (re-check on each testcontainers bump), together with
     # the same id in ci.yml's audit-check `ignore`.
     "RUSTSEC-2026-0440",
+    # chrono (RUSTSEC-2026-0543) and humantime, which wraps it
+    # (RUSTSEC-2026-0542), are unmaintained (2026-09-14, no patched version;
+    # chronotope/chrono#1768). Not vulnerabilities. iggy_common 0.12.0, the
+    # SDK's base crate, depends on both, so the tree keeps them whatever the
+    # gateway does; chrono is also the gateway's own timestamp type (Event,
+    # API responses). Drop both entries once the Iggy SDK moves off them
+    # (re-check on each SDK bump), together with the same ids in ci.yml's
+    # audit-check `ignore`; moving the gateway to jiff alone would not clear
+    # them.
+    "RUSTSEC-2026-0543",
+    "RUSTSEC-2026-0542",
 ]
 
 # =============================================================================

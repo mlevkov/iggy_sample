@@ -60,8 +60,9 @@ Dependencies are monitored via:
   status comes from a fresh index, and an index entry it cannot read
   fails the check too. Two limits:
   - an advisory in `deny.toml`'s `ignore` list is accepted, each with its
-    reason and when to drop it (now only RUSTSEC-2026-0440,
-    `astral-tokio-tar`, unmaintained and dev-only);
+    reason and when to drop it (now RUSTSEC-2026-0440, `astral-tokio-tar`,
+    unmaintained and dev-only, and RUSTSEC-2026-0543 and -0542, `chrono`
+    and `humantime`, unmaintained and pulled in by the Iggy SDK);
   - its `[graph]` targets are the four native release targets, so a crate
     that only wasm32 builds use is not checked (RUSTSEC-2026-0441 came in
     that way, #94).

@@ -132,7 +132,7 @@ cargo clippy -- -D warnings
 
 # Check for security vulnerabilities (CI passes the same --ignore list
 # as deny.toml's [advisories] ignore)
-cargo audit --ignore RUSTSEC-2026-0440
+cargo audit --ignore RUSTSEC-2026-0440 --ignore RUSTSEC-2026-0543 --ignore RUSTSEC-2026-0542
 
 # Check dependency policy (advisories, bans, licenses, sources)
 cargo deny --locked check
