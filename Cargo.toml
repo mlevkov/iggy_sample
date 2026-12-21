@@ -71,7 +71,7 @@ exitcode = "1.1"
 
 # Metrics for Prometheus
 metrics = "0.24"
-metrics-exporter-prometheus = { version = "0.18", default-features = false, features = ["http-listener"] }
+metrics-exporter-prometheus = { version = "0.19", default-features = false, features = ["http-listener"] }
 
 [dev-dependencies]
 # HMAC-SHA256 webhook signatures in tests/connectors_tests.rs; both are
