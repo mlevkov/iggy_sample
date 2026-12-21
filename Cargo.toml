@@ -79,7 +79,7 @@ metrics-exporter-prometheus = { version = "0.18", default-features = false, feat
 hex = "0.4"
 reqwest = { version = "0.13", features = ["json"] }
 ring = "0.17"
-testcontainers = "0.28"
+testcontainers = "0.29"
 # test-util unlocks tokio::time::pause()/advance() for the paused-clock
 # resilience matrix (TD-2026-07-01); dev-only so production builds are
 # unaffected.
